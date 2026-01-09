@@ -20,6 +20,7 @@ API REST para gestión de restaurante desarrollada con NestJS y Arquitectura Hex
 ## Instalación
 
 1. Instalar dependencias:
+
 ```bash
 yarn install
 # o
@@ -27,11 +28,62 @@ npm install
 ```
 
 2. Configurar variables de entorno:
+
 ```bash
 cp .env.example .env
 ```
 
-3. Editar `.env` con tus credenciales de base de datos
+3. Editar `.env` con tus credenciales. El archivo `.env` debe contener las siguientes variables:
+
+### Variables de Entorno Requeridas
+
+#### Base de Datos (PostgreSQL)
+
+```env
+DB_HOST=localhost          # Host de PostgreSQL (localhost para desarrollo local)
+DB_PORT=5432               # Puerto de PostgreSQL (5432 es el puerto por defecto)
+DB_USERNAME=postgres       # Usuario de PostgreSQL
+DB_PASSWORD=postgres       # Contraseña de PostgreSQL
+DB_DATABASE=restaurante_db # Nombre de la base de datos
+```
+
+**Nota:** Si usas Docker Compose, estas variables deben coincidir con las configuradas en `docker-compose.dev.yml` o `docker-compose.yml`.
+
+#### Autenticación JWT
+
+```env
+JWT_SECRET=your-secret-key-change-in-production  # Clave secreta para firmar tokens JWT (⚠️ cambiar en producción)
+JWT_EXPIRES_IN=24h                              # Tiempo de expiración del token (ej: 24h, 7d, 30d)
+```
+
+**⚠️ Importante:** En producción, usa una clave secreta segura y aleatoria. Puedes generar una con:
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+#### Servidor
+
+```env
+PORT=3000  # Puerto en el que correrá la API (3000 por defecto)
+```
+
+#### Crear la Base de Datos
+
+Si usas PostgreSQL local, crea la base de datos antes de iniciar la aplicación:
+
+```sql
+-- Conectar a PostgreSQL como superusuario
+psql -U postgres
+
+-- Crear la base de datos
+CREATE DATABASE restaurante_db;
+
+-- (Opcional) Crear un usuario específico para la aplicación
+CREATE USER restaurante_user WITH PASSWORD 'tu_contraseña_segura';
+GRANT ALL PRIVILEGES ON DATABASE restaurante_db TO restaurante_user;
+```
+
+Si usas Docker Compose, la base de datos se crea automáticamente al iniciar los servicios.
 
 ## Base de Datos
 
@@ -87,19 +139,23 @@ docker-compose ps
 
 1. Instalar PostgreSQL 16+
 2. Crear base de datos:
+
 ```sql
 CREATE DATABASE restaurante_db;
 ```
+
 3. Configurar variables de entorno en `.env`
 
 ## Ejecución
 
 ### Desarrollo
+
 ```bash
 yarn start:dev
 ```
 
 ### Producción
+
 ```bash
 yarn build
 yarn start:prod
@@ -161,20 +217,25 @@ El proyecto sigue **Arquitectura Hexagonal**:
 ## Endpoints Principales
 
 ### Autenticación
+
 - `POST /auth/register` - Registrar usuario
 - `POST /auth/login` - Iniciar sesión
 
 ### Menús
+
 - `GET /menus` - Listar items del menú
 - `POST /menus` - Crear item de menú
 
 ### Reservas
+
 - `POST /reservas` - Crear reserva
 
 ### Pedidos
+
 - `POST /pedidos` - Crear pedido
 
 ### Facturación
+
 - `POST /facturacion` - Crear factura
 
 ## Testing
