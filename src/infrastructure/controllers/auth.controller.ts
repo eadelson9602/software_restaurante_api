@@ -1,11 +1,14 @@
-import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import { Controller, Post, Get, Body, HttpCode, HttpStatus, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
 import { LoginUseCase } from '../../application/use-cases/login.use-case';
 import { RegisterUseCase } from '../../application/use-cases/register.use-case';
+import { GetUsersUseCase } from '../../application/use-cases/get-users.use-case';
 import { LoginDto } from '../../application/dto/login.dto';
 import { RegisterDto } from '../../application/dto/register.dto';
 import { LoginResponseDto } from '../../application/dto/login-response.dto';
 import { RegisterResponseDto } from '../../application/dto/register-response.dto';
+import { UserResponseDto } from '../../application/dto/user-response.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -13,6 +16,7 @@ export class AuthController {
   constructor(
     private readonly loginUseCase: LoginUseCase,
     private readonly registerUseCase: RegisterUseCase,
+    private readonly getUsersUseCase: GetUsersUseCase,
   ) {}
 
   @Post('login')
@@ -82,5 +86,22 @@ export class AuthController {
   @ApiResponse({ status: 409, description: 'El usuario ya existe' })
   async register(@Body() registerDto: RegisterDto): Promise<RegisterResponseDto> {
     return this.registerUseCase.execute(registerDto);
+  }
+
+  @Get('users')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({
+    summary: 'Obtener lista de usuarios',
+    description: 'Retorna la lista de todos los usuarios registrados en el sistema. Requiere autenticación JWT.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de usuarios obtenida exitosamente',
+    type: [UserResponseDto],
+  })
+  @ApiResponse({ status: 401, description: 'No autorizado' })
+  async getUsers(): Promise<UserResponseDto[]> {
+    return this.getUsersUseCase.execute();
   }
 }

@@ -10,6 +10,7 @@ import { CreateReservaUseCase } from './use-cases/create-reserva.use-case';
 import { CreatePedidoUseCase } from './use-cases/create-pedido.use-case';
 import { CreateFacturaUseCase } from './use-cases/create-factura.use-case';
 import { GetReportesUseCase } from './use-cases/get-reportes.use-case';
+import { GetUsersUseCase } from './use-cases/get-users.use-case';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { GetReportesUseCase } from './use-cases/get-reportes.use-case';
     CreatePedidoUseCase,
     CreateFacturaUseCase,
     GetReportesUseCase,
+    GetUsersUseCase,
   ],
   exports: [
     LoginUseCase,
@@ -44,6 +46,7 @@ import { GetReportesUseCase } from './use-cases/get-reportes.use-case';
     CreatePedidoUseCase,
     CreateFacturaUseCase,
     GetReportesUseCase,
+    GetUsersUseCase,
   ],
 })
 export class ApplicationModule {}

@@ -7,6 +7,13 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+### Agregado
+- **Endpoint GET /auth/users**: Endpoint para obtener lista de usuarios
+  - GetUsersUseCase: Caso de uso para obtener todos los usuarios
+  - UserResponseDto: DTO para respuesta de usuarios con documentación Swagger
+  - Protegido con JwtAuthGuard (requiere autenticación)
+  - Retorna lista de usuarios ordenada por fecha de creación
+
 ## [1.0.0] - 2024-12-XX
 
 ### 🎉 Inicial
