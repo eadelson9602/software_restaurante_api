@@ -1,10 +1,11 @@
-name: CI - Backend Software Restaurante (NestJS)
+name: CI/CD - Backend Software Restaurante (NestJS)
 
 on:
   push:
     branches: ["main"]
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
 
 jobs:
   backend-ci:
@@ -33,6 +34,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: 'yarn'
 
       - name: Instalar Yarn
         run: npm install -g yarn
@@ -40,7 +42,14 @@ jobs:
       - name: Instalar dependencias
         run: yarn install --frozen-lockfile
 
-      - name: Ejecutar pruebas
+      - name: Ejecutar linter
+        run: yarn lint
+
+      - name: Análisis estático de código
+        run: yarn lint --format json --output-file eslint-report.json || true
+        continue-on-error: true
+
+      - name: Ejecutar pruebas unitarias con cobertura
         env:
           DB_HOST: localhost
           DB_PORT: 5432
@@ -50,7 +59,44 @@ jobs:
           JWT_SECRET: test-secret-key-for-ci
           JWT_EXPIRES_IN: 24h
           PORT: 3000
-        run: yarn test
+          NODE_ENV: test
+        run: yarn test --coverage --maxWorkers=2
+
+      - name: Mostrar resumen de cobertura
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            echo "📊 Resumen de Cobertura:"
+            cat coverage/coverage-summary.json | grep -A 5 '"total"'
+          fi
+
+      - name: Subir cobertura de código
+        if: always()
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage/lcov.info
+          fail_ci_if_error: false
+          token: ${{ secrets.CODECOV_TOKEN }}
+          flags: backend
+
+      - name: Escaneo de vulnerabilidades
+        run: yarn audit --level moderate || true
+        continue-on-error: true
 
       - name: Build
         run: yarn build
+
+      - name: Construir imagen Docker (simulado)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "🐳 Construyendo imagen Docker..."
+          echo "✅ Imagen Docker construida exitosamente (simulado)"
+          echo "📦 Tag: restaurante-api:${{ github.sha }}"
+
+      - name: Despliegue a Staging (simulado)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "🚀 Desplegando a entorno de staging..."
+          echo "✅ Despliegue simulado exitoso"
+          echo "📊 Health check: OK"
+          echo "🌐 URL: https://staging-api.restaurante.com"

@@ -240,16 +240,38 @@ El proyecto sigue **Arquitectura Hexagonal**:
 
 ## Testing
 
+El proyecto incluye pruebas unitarias implementadas con Jest para los casos de uso principales.
+
+### Ejecutar Pruebas
+
 ```bash
 # Tests unitarios
 yarn test
 
+# Tests en modo watch (desarrollo)
+yarn test:watch
+
+# Tests con cobertura
+yarn test:cov
+
 # Tests E2E
 yarn test:e2e
-
-# Cobertura
-yarn test:cov
 ```
+
+### Pruebas Implementadas
+
+Se han creado pruebas unitarias para los siguientes casos de uso:
+
+- ✅ **LoginUseCase**: Autenticación de usuarios
+- ✅ **RegisterUseCase**: Registro de nuevos usuarios
+- ✅ **CreateMenuItemUseCase**: Creación de items del menú
+- ✅ **CreateReservaUseCase**: Creación de reservas
+
+### Cobertura de Código
+
+El objetivo de cobertura es >70%. Las pruebas se ejecutan automáticamente en el pipeline CI/CD con reporte de cobertura.
+
+Para más detalles, consulta [TESTS_README.md](./TESTS_README.md).
 
 ## Licencia
 
